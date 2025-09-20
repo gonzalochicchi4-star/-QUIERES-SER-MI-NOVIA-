@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Pregunta Especial</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            transition: all 0.5s ease;
+        }
+        
+        h1 {
+            color: #e84393;
+            margin-bottom: 25px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message {
+            font-size: 1.4rem;
+            color: #636e72;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            padding: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .emoji-container {
+            font-size: 5rem;
+            margin: 25px 0;
+            min-height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #si-btn {
+            background: linear-gradient(135deg, #6decb5 0%, #00b894 100%);
+            color: white;
+        }
+        
+        #si-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.3);
+        }
+        
+        #no-btn {
+            background: linear-gradient(135deg, #ff9a9e 0%, #e84393 100%);
+            color: white;
+        }
+        
+        #no-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(232, 67, 147, 0.3);
+        }
+        
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #e84393;
+            opacity: 0;
+            animation: fall 5s linear infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) translateX(20px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .message {
+                font-size: 1.2rem;
+            }
+            
+            .emoji-container {
+                font-size: 4rem;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-container">
+        <h1>¿Quieres ser mi novia?</h1>
+        
+        <div class="emoji-container" id="emoji-container">
+            <span>😊💕</span>
+        </div>
+        
+        <p class="message" id="message">Eres la persona más especial que he conocido en mi vida y me encantaría que fueras mi novia.</p>
+        
+        <div class="buttons">
+            <button id="si-btn">¡Sí!</button>
+            <button id="no-btn">No</button>
+        </div>
+    </div>
+    
+    <div class="container hidden" id="final-container">
+        <h1>¡Gracias por decir que sí! 💖</h1>
+        
+        <div class="emoji-container">
+            <span class="pulse">🥰💞🎉</span>
+        </div>
+        
+        <p class="message">Eres la mejor cosa que me ha pasado en la vida. ¡Hagamos una historia juntos! Te amo con todo mi corazón. 💑</p>
+    </div>
+    
+    <div class="hearts" id="hearts"></div>
+
+    <script>
+        // Contador de veces que se ha hecho clic en "No"
+        let noCount = 0;
+        const mensajesNo = [
+            "¿Estás completamente segura? Piénsalo mejor...",
+            "¡Vamos! Dame otra oportunidad, te prometo hacerte feliz...",
+            "¿En serio? Mi corazón se está rompiendo en mil pedazos...",
+            "Por favor, reconsidera tu respuesta... Eres mi sueño hecho realidad.",
+            "¡Eres la mujer de mis sueños! Di que sí por favor...",
+            "No puedo imaginar mi vida sin ti... ¡Por favor acepta!",
+            "Mi mundo se oscurece sin tu sonrisa... ¡Di que sí!",
+            "Haré todo lo posible por hacerte feliz... ¡Acepta ser mi novia!"
+        ];
+        
+        const emojisTristes = [
+            "😔💔",
+            "😢❌",
+            "😭🚫",
+            "🥺👎",
+            "😞🙏",
+            "😟💔",
+            "😩❌",
+            "😥🚫"
+        ];
+        
+        // Elementos DOM
+        const mainContainer = document.getElementById('main-container');
+        const finalContainer = document.getElementById('final-container');
+        const messageElement = document.getElementById('message');
+        const emojiContainer = document.getElementById('emoji-container');
+        const siBtn = document.getElementById('si-btn');
+        const noBtn = document.getElementById('no-btn');
+        const heartsContainer = document.getElementById('hearts');
+        
+        // Función para crear corazones
+        function createHearts() {
+            heartsContainer.innerHTML = '';
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        // Evento para el botón "No"
+        noBtn.addEventListener('click', function() {
+            // Aplicar efecto de sacudida
+            noBtn.classList.add('shake');
+            setTimeout(() => {
+                noBtn.classList.remove('shake');
+            }, 500);
+            
+            // Cambiar el mensaje según el contador
+            if (noCount < mensajesNo.length) {
+                messageElement.textContent = mensajesNo[noCount];
+                emojiContainer.innerHTML = `<span class="shake">${emojisTristes[noCount]}</span>`;
+            } else {
+                messageElement.textContent = "¡Vas a hacer que llore! ¡Por favor di que sí!";
+                emojiContainer.innerHTML = '<span class="shake">😭💔🙏</span>';
+            }
+            
+            // Aumentar el contador
+            noCount++;
+            
+            // Hacer el botón Sí más grande
+            const currentSize = parseInt(window.getComputedStyle(siBtn).fontSize) || 16;
+            siBtn.style.fontSize = (currentSize + 2) + 'px';
+        });
+        
+        // Evento para el botón "Sí"
+        siBtn.addEventListener('click', function() {
+            // Ocultar el contenedor principal y mostrar el final
+            mainContainer.classList.add('hidden');
+            finalContainer.classList.remove('hidden');
+            
+            // Crear y mostrar corazones
+            createHearts();
+        });
+        
+        // Efecto para mover el botón "No" al pasar el mouse (dificultad para hacer clic)
+        noBtn.addEventListener('mouseover', function() {
+            if (noCount < 3) return; // Solo empieza a moverse después de algunos clics
+            
+            // Mover el botón a una posición aleatoria
+            const x = Math.random() * (window.innerWidth - 200);
+            const y = Math.random() * (window.innerHeight - 100);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        });
+    </script>
+</body>
+</html>
